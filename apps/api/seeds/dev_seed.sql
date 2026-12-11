@@ -1,0 +1,27 @@
+-- School A: Greenfield Academy
+SET app.school_id = '11111111-1111-1111-1111-111111111111';
+
+INSERT INTO schools (id, name, plan)
+VALUES ('11111111-1111-1111-1111-111111111111', 'Greenfield Academy', 'standard');
+
+INSERT INTO users (school_id, name, email, password_hash, role) VALUES
+  ('11111111-1111-1111-1111-111111111111', 'Ada Okafor', 'admin@greenfield.test', 'placeholder', 'admin'),
+  ('11111111-1111-1111-1111-111111111111', 'Mr. Bello', 'teacher@greenfield.test', 'placeholder', 'teacher');
+
+INSERT INTO students (school_id, name, class_name) VALUES
+  ('11111111-1111-1111-1111-111111111111', 'Chidi Eze', 'JSS 1A'),
+  ('11111111-1111-1111-1111-111111111111', 'Amina Yusuf', 'JSS 1A'),
+  ('11111111-1111-1111-1111-111111111111', 'Tunde Ade', 'JSS 2B');
+
+-- School B: Riverdale College
+SET app.school_id = '22222222-2222-2222-2222-222222222222';
+
+INSERT INTO schools (id, name, plan)
+VALUES ('22222222-2222-2222-2222-222222222222', 'Riverdale College', 'free');
+
+INSERT INTO users (school_id, name, email, password_hash, role) VALUES
+  ('22222222-2222-2222-2222-222222222222', 'Grace Mensah', 'admin@riverdale.test', 'placeholder', 'admin');
+
+INSERT INTO students (school_id, name, class_name) VALUES
+  ('22222222-2222-2222-2222-222222222222', 'Kofi Boateng', 'Year 7'),
+  ('22222222-2222-2222-2222-222222222222', 'Zainab Musa', 'Year 8');
