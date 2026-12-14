@@ -28,6 +28,22 @@ jobs:
     defaults:
       run:
         working-directory: apps/api
+    env:
+      DATABASE_URL: postgres://rollwise_app:ci-only-password@localhost:5432/rollwise
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rollwise
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,4 +53,13 @@ jobs:
           cache-dependency-path: apps/api/package-lock.json
       - run: npm ci
       - run: npm run build
+      - name: Create app role
+        run: >
+          psql "postgres://postgres:postgres@localhost:5432/rollwise"
+          -c "CREATE USER rollwise_app WITH PASSWORD 'ci-only-password'"
+          -c "ALTER DATABASE rollwise OWNER TO rollwise_app"
+      - name: Run migration
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/001_init.sql
+      - name: Seed demo data
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f seeds/dev_seed.sql
       - run: npm test
