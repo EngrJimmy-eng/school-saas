@@ -30,6 +30,7 @@ jobs:
         working-directory: apps/api
     env:
       DATABASE_URL: postgres://rollwise_app:ci-only-password@localhost:5432/rollwise
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
     services:
       postgres:
         image: postgres:18
@@ -58,8 +59,12 @@ jobs:
           psql "postgres://postgres:postgres@localhost:5432/rollwise"
           -c "CREATE USER rollwise_app WITH PASSWORD 'ci-only-password'"
           -c "ALTER DATABASE rollwise OWNER TO rollwise_app"
-      - name: Run migration
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/001_init.sql
+      - name: Run migrations
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/001_init.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/002_login_lookup.sql
       - name: Seed demo data
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f seeds/dev_seed.sql
+      - name: Set demo passwords
+        run: npx tsx scripts/set-demo-passwords.ts
       - run: npm test

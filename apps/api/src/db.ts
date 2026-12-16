@@ -26,3 +26,33 @@ export async function withSchool<T>(
     client.release();
   }
 }
+
+export interface LoginUser {
+  id: string;
+  school_id: string;
+  name: string;
+  email: string;
+  role: string;
+  password_hash: string;
+}
+
+// Finds one user by exact email, before any school is known.
+// The login_lookup policy allows only this single-row read.
+export async function findUserByEmail(email: string): Promise<LoginUser | undefined> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT set_config('app.login_email', $1, true)", [email]);
+    const result = await client.query(
+      "SELECT id, school_id, name, email, role, password_hash FROM users WHERE email = $1",
+      [email]
+    );
+    await client.query("COMMIT");
+    return result.rows[0];
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
+}

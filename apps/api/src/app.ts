@@ -1,12 +1,15 @@
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
+import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { pool, withSchool } from "./db";
+import { pool, withSchool, findUserByEmail } from "./db";
+import { requireAuth, signToken } from "./auth";
 
-const schoolIdSchema = z
-  .string()
-  .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1).max(200),
+});
 
 export function createApp() {
   const app = express();
@@ -27,16 +30,34 @@ export function createApp() {
     }
   });
 
-  // TEMPORARY: the school comes from a header until login (JWT) exists.
-  // Anyone can set this header, so it is NOT secure yet.
-  app.get("/students", async (req, res) => {
-    const parsed = schoolIdSchema.safeParse(req.header("x-school-id"));
+  app.post("/auth/login", async (req, res) => {
+    const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: "invalid school id" });
+      res.status(400).json({ error: "invalid request" });
       return;
     }
     try {
-      const students = await withSchool(parsed.data, async (q) => {
+      const user = await findUserByEmail(parsed.data.email);
+      const ok = user ? await bcrypt.compare(parsed.data.password, user.password_hash) : false;
+      if (!user || !ok) {
+        res.status(401).json({ error: "invalid email or password" });
+        return;
+      }
+      const token = signToken({ sub: user.id, schoolId: user.school_id, role: user.role });
+      res.json({
+        token,
+        user: { id: user.id, name: user.name, email: user.email, role: user.role, schoolId: user.school_id },
+      });
+    } catch {
+      res.status(500).json({ error: "internal error" });
+    }
+  });
+
+  // The school comes from the verified token, never from the request.
+  app.get("/students", requireAuth, async (_req, res) => {
+    try {
+      const { schoolId } = res.locals.auth as { schoolId: string };
+      const students = await withSchool(schoolId, async (q) => {
         const result = await q("SELECT id, name, class_name FROM students ORDER BY name");
         return result.rows;
       });
