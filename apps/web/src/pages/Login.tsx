@@ -2,15 +2,21 @@ import { useState } from "react";
 import { login } from "../lib/api";
 import type { User } from "../types";
 
-export default function Login({ onLogin }: { onLogin: (u: User) => void }) {
+export default function Login({ onLogin }: { onLogin: (u: User, token: string) => void }) {
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const user = await login(email);
-    if (user) onLogin(user);
-    else setError("No account found for that email.");
+    setError("");
+    try {
+      const result = await login(email, password);
+      if (result) onLogin(result.user, result.token);
+      else setError("Invalid email or password.");
+    } catch {
+      setError("Could not reach the server.");
+    }
   }
 
   return (
@@ -23,6 +29,13 @@ export default function Login({ onLogin }: { onLogin: (u: User) => void }) {
           placeholder="admin@greenfield.test"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          style={{ width: "100%", padding: 10, marginBottom: 12, boxSizing: "border-box" }}
+        />
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
           style={{ width: "100%", padding: 10, marginBottom: 12, boxSizing: "border-box" }}
         />
         <button type="submit" style={{ width: "100%", padding: 10 }}>

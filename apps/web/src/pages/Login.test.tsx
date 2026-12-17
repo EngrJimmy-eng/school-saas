@@ -1,34 +1,61 @@
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Login from "./Login";
+import { login } from "../lib/api";
+
+vi.mock("../lib/api", () => ({ login: vi.fn() }));
+const mockLogin = vi.mocked(login);
+
+const admin = {
+  id: "u1",
+  schoolId: "s1",
+  name: "Ada Okafor",
+  email: "admin@greenfield.test",
+  role: "admin" as const,
+};
+
+async function fillAndSubmit(email: string, password: string) {
+  await userEvent.type(screen.getByPlaceholderText("admin@greenfield.test"), email);
+  await userEvent.type(screen.getByPlaceholderText("Password"), password);
+  await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+}
 
 describe("Login", () => {
-  it("calls onLogin with the user for a valid email", async () => {
-    const onLogin = vi.fn();
-    render(<Login onLogin={onLogin} />);
-
-    await userEvent.type(
-      screen.getByPlaceholderText("admin@greenfield.test"),
-      "admin@greenfield.test"
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-
-    expect(onLogin).toHaveBeenCalledTimes(1);
-    expect(onLogin.mock.calls[0][0].name).toBe("Ada Okafor");
+  beforeEach(() => {
+    mockLogin.mockReset();
   });
 
-  it("shows an error for an unknown email", async () => {
+  it("calls onLogin with the user and token on success", async () => {
+    mockLogin.mockResolvedValue({ token: "abc", user: admin });
     const onLogin = vi.fn();
     render(<Login onLogin={onLogin} />);
 
-    await userEvent.type(
-      screen.getByPlaceholderText("admin@greenfield.test"),
-      "nobody@test.com"
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await fillAndSubmit("admin@greenfield.test", "demo-password-123");
 
-    expect(await screen.findByText("No account found for that email.")).toBeInTheDocument();
+    expect(mockLogin).toHaveBeenCalledWith("admin@greenfield.test", "demo-password-123");
+    expect(onLogin).toHaveBeenCalledWith(admin, "abc");
+  });
+
+  it("shows an error for wrong credentials", async () => {
+    mockLogin.mockResolvedValue(null);
+    const onLogin = vi.fn();
+    render(<Login onLogin={onLogin} />);
+
+    await fillAndSubmit("admin@greenfield.test", "wrong");
+
+    expect(await screen.findByText("Invalid email or password.")).toBeInTheDocument();
+    expect(onLogin).not.toHaveBeenCalled();
+  });
+
+  it("shows a server error when the API is unreachable", async () => {
+    mockLogin.mockRejectedValue(new Error("network"));
+    const onLogin = vi.fn();
+    render(<Login onLogin={onLogin} />);
+
+    await fillAndSubmit("admin@greenfield.test", "demo-password-123");
+
+    expect(await screen.findByText("Could not reach the server.")).toBeInTheDocument();
     expect(onLogin).not.toHaveBeenCalled();
   });
 });

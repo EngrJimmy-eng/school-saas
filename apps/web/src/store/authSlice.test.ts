@@ -11,17 +11,19 @@ const admin: User = {
 };
 
 describe("authSlice", () => {
-  it("starts with no user", () => {
-    expect(reducer(undefined, { type: "unknown" })).toEqual({ user: null });
+  it("starts with no user and no token", () => {
+    expect(reducer(undefined, { type: "unknown" })).toEqual({ user: null, token: null });
   });
 
-  it("stores the user on loggedIn", () => {
-    const state = reducer({ user: null }, loggedIn(admin));
+  it("stores the user and token on loggedIn", () => {
+    const state = reducer({ user: null, token: null }, loggedIn({ user: admin, token: "abc" }));
     expect(state.user).toEqual(admin);
+    expect(state.token).toBe("abc");
   });
 
-  it("clears the user on loggedOut", () => {
-    const state = reducer({ user: admin }, loggedOut());
+  it("clears both on loggedOut", () => {
+    const state = reducer({ user: admin, token: "abc" }, loggedOut());
     expect(state.user).toBeNull();
+    expect(state.token).toBeNull();
   });
 });
