@@ -10,6 +10,7 @@ RUN npm run build
 # Stage 2: small runtime image with production dependencies only
 FROM node:24-alpine
 ENV NODE_ENV=production
+RUN apk upgrade --no-cache
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
