@@ -93,3 +93,15 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
+      - name: Smoke test API image
+        run: |
+          docker run -d --name api-smoke -p 3000:3000 rollwise-api:ci
+          sleep 3
+          curl -sf localhost:3000/health
+          docker rm -f api-smoke
+      - name: Smoke test web image
+        run: |
+          docker run -d --name web-smoke -p 8080:8080 rollwise-web:ci
+          sleep 3
+          curl -sf localhost:8080/ > /dev/null
+          docker rm -f web-smoke
