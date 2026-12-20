@@ -11,12 +11,12 @@ const admin = {
   id: "u1",
   schoolId: "s1",
   name: "Ada Okafor",
-  email: "admin@greenfield.test",
+  email: "chiamakaobison1960@yahoo.com",
   role: "admin" as const,
 };
 
 async function fillAndSubmit(email: string, password: string) {
-  await userEvent.type(screen.getByPlaceholderText("admin@greenfield.test"), email);
+  await userEvent.type(screen.getByPlaceholderText("chiamakaobison1960@yahoo.com"), email);
   await userEvent.type(screen.getByPlaceholderText("Password"), password);
   await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
 }
@@ -31,9 +31,9 @@ describe("Login", () => {
     const onLogin = vi.fn();
     render(<Login onLogin={onLogin} />);
 
-    await fillAndSubmit("admin@greenfield.test", "demo-password-123");
+    await fillAndSubmit("chiamakaobison1960@yahoo.com", "demo-password-123");
 
-    expect(mockLogin).toHaveBeenCalledWith("admin@greenfield.test", "demo-password-123");
+    expect(mockLogin).toHaveBeenCalledWith("chiamakaobison1960@yahoo.com", "demo-password-123");
     expect(onLogin).toHaveBeenCalledWith(admin, "abc");
   });
 
@@ -42,7 +42,7 @@ describe("Login", () => {
     const onLogin = vi.fn();
     render(<Login onLogin={onLogin} />);
 
-    await fillAndSubmit("admin@greenfield.test", "wrong");
+    await fillAndSubmit("chiamakaobison1960@yahoo.com", "wrong");
 
     expect(await screen.findByText("Invalid email or password.")).toBeInTheDocument();
     expect(onLogin).not.toHaveBeenCalled();
@@ -53,7 +53,7 @@ describe("Login", () => {
     const onLogin = vi.fn();
     render(<Login onLogin={onLogin} />);
 
-    await fillAndSubmit("admin@greenfield.test", "demo-password-123");
+    await fillAndSubmit("chiamakaobison1960@yahoo.com", "demo-password-123");
 
     expect(await screen.findByText("Could not reach the server.")).toBeInTheDocument();
     expect(onLogin).not.toHaveBeenCalled();

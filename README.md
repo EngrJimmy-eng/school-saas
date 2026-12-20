@@ -60,7 +60,7 @@ npm install
 npm run dev
 ```
 
-Demo logins (fake data): `admin@greenfield.test` and `admin@riverdale.test`, both with `demo-password-123`.
+Demo logins (fake data): `chiamakaobison1960@yahoo.com` and `admin@riverdale.test`, both with `demo-password-123`.
 
 ## Roadmap
 

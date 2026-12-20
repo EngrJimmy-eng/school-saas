@@ -41,7 +41,7 @@ export default function Login({ onLogin }: { onLogin: (u: User, token: string) =
           <label className="mb-1 block text-sm font-semibold text-slate-600">Email</label>
           <input
             type="email"
-            placeholder="admin@greenfield.test"
+            placeholder="chiamakaobison1960@yahoo.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="mb-4 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"

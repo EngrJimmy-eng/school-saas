@@ -32,7 +32,7 @@ afterAll(async () => {
 
 describe("login", () => {
   it("returns a token for valid credentials", async () => {
-    const res = await loginAs("admin@greenfield.test");
+    const res = await loginAs("chiamakaobison1960@yahoo.com");
     expect(res.status).toBe(200);
     expect(res.body.token).toBeTruthy();
     expect(res.body.user.schoolId).toBe(GREENFIELD);
@@ -40,7 +40,7 @@ describe("login", () => {
   });
 
   it("rejects a wrong password", async () => {
-    const res = await loginAs("admin@greenfield.test", "wrong-password");
+    const res = await loginAs("chiamakaobison1960@yahoo.com", "wrong-password");
     expect(res.status).toBe(401);
   });
 
@@ -53,7 +53,7 @@ describe("login", () => {
 
 describe("tenant isolation with tokens", () => {
   it("a Greenfield token sees only Greenfield students", async () => {
-    const token = await tokenFor("admin@greenfield.test");
+    const token = await tokenFor("chiamakaobison1960@yahoo.com");
     expect(await namesWith(token)).toEqual(["Amina Yusuf", "Chidi Eze", "Tunde Ade"]);
   });
 
@@ -84,7 +84,7 @@ describe("tenant isolation with tokens", () => {
   });
 
   it("ignores a spoofed x-school-id header", async () => {
-    const token = await tokenFor("admin@greenfield.test");
+    const token = await tokenFor("chiamakaobison1960@yahoo.com");
     const res = await request(app)
       .get("/students")
       .set("Authorization", `Bearer ${token}`)

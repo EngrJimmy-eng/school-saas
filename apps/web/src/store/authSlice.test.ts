@@ -6,7 +6,7 @@ const admin: User = {
   id: "u1",
   schoolId: "s1",
   name: "Ada Okafor",
-  email: "admin@greenfield.test",
+  email: "chiamakaobison1960@yahoo.com",
   role: "admin",
 };
 

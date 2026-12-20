@@ -1,11 +1,11 @@
--- School A: Greenfield Academy
+-- School A: Friedel Kropfs
 SET app.school_id = '11111111-1111-1111-1111-111111111111';
 
 INSERT INTO schools (id, name, plan)
-VALUES ('11111111-1111-1111-1111-111111111111', 'Greenfield Academy', 'standard');
+VALUES ('11111111-1111-1111-1111-111111111111', 'Friedel Kropfs', 'standard');
 
 INSERT INTO users (school_id, name, email, password_hash, role) VALUES
-  ('11111111-1111-1111-1111-111111111111', 'Ada Okafor', 'admin@greenfield.test', 'placeholder', 'admin'),
+  ('11111111-1111-1111-1111-111111111111', 'Chiamaka Obison', 'chiamakaobison1960@yahoo.com', 'placeholder', 'admin'),
   ('11111111-1111-1111-1111-111111111111', 'Mr. Bello', 'teacher@greenfield.test', 'placeholder', 'teacher');
 
 INSERT INTO students (school_id, name, class_name) VALUES
