@@ -25,7 +25,7 @@ export function createApp() {
     try {
       await pool.query("SELECT 1");
       res.json({ status: "ready" });
-    } catch {
+    } catch (err) { console.error(JSON.stringify({ msg: "error", error: String(err) }));
       res.status(503).json({ status: "not ready" });
     }
   });
@@ -43,12 +43,17 @@ export function createApp() {
         res.status(401).json({ error: "invalid email or password" });
         return;
       }
+      const school = await withSchool(user.school_id, async (q) => {
+        const result = await q("SELECT id, name FROM schools");
+        return result.rows[0];
+      });
       const token = signToken({ sub: user.id, schoolId: user.school_id, role: user.role });
       res.json({
         token,
         user: { id: user.id, name: user.name, email: user.email, role: user.role, schoolId: user.school_id },
+        school: { id: school.id, name: school.name },
       });
-    } catch {
+    } catch (err) { console.error(JSON.stringify({ msg: "error", error: String(err) }));
       res.status(500).json({ error: "internal error" });
     }
   });
@@ -62,7 +67,7 @@ export function createApp() {
         return result.rows;
       });
       res.json({ students });
-    } catch {
+    } catch (err) { console.error(JSON.stringify({ msg: "error", error: String(err) }));
       res.status(500).json({ error: "internal error" });
     }
   });
