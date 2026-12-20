@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { Navigate, Route, Routes } from "react-router-dom";
 import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
+import Layout from "./components/Layout";
+import Home from "./pages/Home";
+import Students from "./pages/Students";
+import Classes from "./pages/Classes";
 import { loggedIn, loggedOut } from "./store/authSlice";
 import { getStudents } from "./lib/api";
 import type { StudentRow } from "./lib/api";
@@ -29,15 +33,24 @@ export default function App() {
   }
 
   return (
-    <Dashboard
-      user={user}
-      students={students}
-      error={error}
-      onSignOut={() => {
-        setStudents([]);
-        setError("");
-        dispatch(loggedOut());
-      }}
-    />
+    <Routes>
+      <Route
+        element={
+          <Layout
+            context={{ user, students, error }}
+            onSignOut={() => {
+              setStudents([]);
+              setError("");
+              dispatch(loggedOut());
+            }}
+          />
+        }
+      >
+        <Route index element={<Home />} />
+        <Route path="students" element={<Students />} />
+        <Route path="classes" element={<Classes />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   );
 }
