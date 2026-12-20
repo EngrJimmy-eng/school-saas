@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
 import { loggedIn, loggedOut } from "./store/authSlice";
 import { getStudents } from "./lib/api";
 import type { StudentRow } from "./lib/api";
@@ -28,29 +29,15 @@ export default function App() {
   }
 
   return (
-    <main style={{ padding: 24, fontFamily: "sans-serif" }}>
-      <h1>Rollwise</h1>
-      <p>
-        Welcome, {user.name} ({user.role})
-      </p>
-      <h2>Students</h2>
-      {error && <p style={{ color: "crimson" }}>{error}</p>}
-      <ul>
-        {students.map((s) => (
-          <li key={s.id}>
-            {s.name} | {s.class_name}
-          </li>
-        ))}
-      </ul>
-      <button
-        onClick={() => {
-          setStudents([]);
-          setError("");
-          dispatch(loggedOut());
-        }}
-      >
-        Sign out
-      </button>
-    </main>
+    <Dashboard
+      user={user}
+      students={students}
+      error={error}
+      onSignOut={() => {
+        setStudents([]);
+        setError("");
+        dispatch(loggedOut());
+      }}
+    />
   );
 }
