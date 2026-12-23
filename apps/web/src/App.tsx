@@ -15,6 +15,7 @@ export default function App() {
   const dispatch = useDispatch();
   const user = useSelector((state: RootState) => state.auth.user);
   const token = useSelector((state: RootState) => state.auth.token);
+  const school = useSelector((state: RootState) => state.auth.school);
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [error, setError] = useState("");
 
@@ -28,8 +29,12 @@ export default function App() {
       .catch(() => setError("Could not load students."));
   }, [token]);
 
-  if (!user || !token) {
-    return <Login onLogin={(u, t) => dispatch(loggedIn({ user: u, token: t }))} />;
+  if (!user || !token || !school) {
+    return (
+      <Login
+        onLogin={(u, t, s) => dispatch(loggedIn({ user: u, token: t, school: s }))}
+      />
+    );
   }
 
   return (
@@ -37,7 +42,7 @@ export default function App() {
       <Route
         element={
           <Layout
-            context={{ user, students, error }}
+            context={{ user, school, students, error }}
             onSignOut={() => {
               setStudents([]);
               setError("");

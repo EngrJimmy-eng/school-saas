@@ -8,10 +8,18 @@ export interface StudentRow {
   class_name: string;
 }
 
-export async function login(
-  email: string,
-  password: string
-): Promise<{ token: string; user: User } | null> {
+export interface SchoolInfo {
+  id: string;
+  name: string;
+}
+
+export interface LoginResult {
+  token: string;
+  user: User;
+  school: SchoolInfo;
+}
+
+export async function login(email: string, password: string): Promise<LoginResult | null> {
   const res = await fetch(`${API_URL}/auth/login`, {
     method: "POST",
     headers: { "content-type": "application/json" },

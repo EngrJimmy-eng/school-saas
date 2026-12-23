@@ -2,8 +2,9 @@ import { useState } from "react";
 import { GraduationCap, LogIn } from "lucide-react";
 import { login } from "../lib/api";
 import type { User } from "../types";
+import type { SchoolInfo } from "../lib/api";
 
-export default function Login({ onLogin }: { onLogin: (u: User, token: string) => void }) {
+export default function Login({ onLogin }: { onLogin: (u: User, token: string, school: SchoolInfo) => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -15,7 +16,7 @@ export default function Login({ onLogin }: { onLogin: (u: User, token: string) =
     setBusy(true);
     try {
       const result = await login(email, password);
-      if (result) onLogin(result.user, result.token);
+      if (result) onLogin(result.user, result.token, result.school);
       else setError("Invalid email or password.");
     } catch {
       setError("Could not reach the server.");

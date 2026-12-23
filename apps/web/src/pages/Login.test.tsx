@@ -7,10 +7,12 @@ import { login } from "../lib/api";
 vi.mock("../lib/api", () => ({ login: vi.fn() }));
 const mockLogin = vi.mocked(login);
 
+const school = { id: "s1", name: "Friedel Kropfs" };
+
 const admin = {
   id: "u1",
   schoolId: "s1",
-  name: "Ada Okafor",
+  name: "Chiamaka Obison",
   email: "chiamakaobison1960@yahoo.com",
   role: "admin" as const,
 };
@@ -26,15 +28,15 @@ describe("Login", () => {
     mockLogin.mockReset();
   });
 
-  it("calls onLogin with the user and token on success", async () => {
-    mockLogin.mockResolvedValue({ token: "abc", user: admin });
+  it("calls onLogin with the user, token and school on success", async () => {
+    mockLogin.mockResolvedValue({ token: "abc", user: admin, school });
     const onLogin = vi.fn();
     render(<Login onLogin={onLogin} />);
 
     await fillAndSubmit("chiamakaobison1960@yahoo.com", "demo-password-123");
 
     expect(mockLogin).toHaveBeenCalledWith("chiamakaobison1960@yahoo.com", "demo-password-123");
-    expect(onLogin).toHaveBeenCalledWith(admin, "abc");
+    expect(onLogin).toHaveBeenCalledWith(admin, "abc", school);
   });
 
   it("shows an error for wrong credentials", async () => {
