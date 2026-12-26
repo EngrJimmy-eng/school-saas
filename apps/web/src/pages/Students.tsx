@@ -2,10 +2,11 @@ import { useMemo, useState } from "react";
 import { ArrowDownAZ, ArrowUpAZ, Search } from "lucide-react";
 import { useOutletContext } from "react-router-dom";
 import type { AppContext } from "../components/Layout";
+import { SkeletonRows } from "../components/SkeletonRows";
 import { initials } from "../lib/format";
 
 export default function Students() {
-  const { students, error } = useOutletContext<AppContext>();
+  const { students, error, loading } = useOutletContext<AppContext>();
   const [query, setQuery] = useState("");
   const [className, setClassName] = useState("All");
   const [ascending, setAscending] = useState(true);
@@ -31,7 +32,7 @@ export default function Students() {
         <div>
           <h1 className="text-2xl font-bold">Students</h1>
           <p className="text-slate-500">
-            {shown.length} of {students.length} shown
+            {loading ? "Loading..." : `${shown.length} of ${students.length} shown`}
           </p>
         </div>
       </div>
@@ -78,26 +79,30 @@ export default function Students() {
           <p className="m-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
         )}
 
-        <ul className="divide-y divide-slate-100">
-          {shown.map((s) => (
-            <li key={s.id} className="flex items-center justify-between px-4 py-3">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">
-                  {initials(s.name)}
+        {loading ? (
+          <SkeletonRows count={4} />
+        ) : (
+          <ul className="divide-y divide-slate-100">
+            {shown.map((s) => (
+              <li key={s.id} className="flex items-center justify-between px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">
+                    {initials(s.name)}
+                  </span>
+                  <span className="font-medium">{s.name}</span>
+                </div>
+                <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-700">
+                  {s.class_name}
                 </span>
-                <span className="font-medium">{s.name}</span>
-              </div>
-              <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-700">
-                {s.class_name}
-              </span>
-            </li>
-          ))}
-          {shown.length === 0 && !error && (
-            <li className="px-4 py-8 text-center text-sm text-slate-500">
-              No students match your search.
-            </li>
-          )}
-        </ul>
+              </li>
+            ))}
+            {shown.length === 0 && !error && (
+              <li className="px-4 py-8 text-center text-sm text-slate-500">
+                No students match your search.
+              </li>
+            )}
+          </ul>
+        )}
       </section>
     </>
   );

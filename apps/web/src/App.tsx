@@ -18,6 +18,7 @@ export default function App() {
   const school = useSelector((state: RootState) => state.auth.school);
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [error, setError] = useState("");
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (!token) return;
@@ -25,8 +26,12 @@ export default function App() {
       .then((rows) => {
         setStudents(rows);
         setError("");
+        setLoaded(true);
       })
-      .catch(() => setError("Could not load students."));
+      .catch(() => {
+        setError("Could not load students.");
+        setLoaded(true);
+      });
   }, [token]);
 
   if (!user || !token || !school) {
@@ -42,10 +47,11 @@ export default function App() {
       <Route
         element={
           <Layout
-            context={{ user, school, students, error }}
+            context={{ user, school, students, error, loading: !loaded }}
             onSignOut={() => {
               setStudents([]);
               setError("");
+              setLoaded(false);
               dispatch(loggedOut());
             }}
           />

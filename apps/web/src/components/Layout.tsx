@@ -8,6 +8,7 @@ export interface AppContext {
   school: SchoolInfo;
   students: StudentRow[];
   error: string;
+  loading: boolean;
 }
 
 const links = [

@@ -15,6 +15,7 @@ const context: AppContext = {
   },
   school: { id: "s1", name: "Friedel Kropfs" },
   error: "",
+  loading: false,
   students: [
     { id: "1", name: "Chidi Eze", class_name: "JSS 1A" },
     { id: "2", name: "Amina Yusuf", class_name: "JSS 1A" },
