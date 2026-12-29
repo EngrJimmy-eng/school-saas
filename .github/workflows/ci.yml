@@ -60,9 +60,7 @@ jobs:
           -c "CREATE USER rollwise_app WITH PASSWORD 'ci-only-password'"
           -c "ALTER DATABASE rollwise OWNER TO rollwise_app"
       - name: Run migrations
-        run: |
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/001_init.sql
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/002_login_lookup.sql
+        run: npx tsx scripts/migrate.ts
       - name: Seed demo data
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f seeds/dev_seed.sql
       - name: Set demo passwords

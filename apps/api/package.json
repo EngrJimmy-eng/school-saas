@@ -8,7 +8,8 @@
     "dev": "tsx watch --env-file=.env src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test:local": "node --env-file=.env node_modules/vitest/vitest.mjs run"
+    "test:local": "node --env-file=.env node_modules/vitest/vitest.mjs run",
+    "migrate": "tsx --env-file=.env scripts/migrate.ts"
   },
   "keywords": [],
   "author": "",
