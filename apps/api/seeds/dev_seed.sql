@@ -25,3 +25,12 @@ INSERT INTO users (school_id, name, email, password_hash, role) VALUES
 INSERT INTO students (school_id, name, class_name) VALUES
   ('22222222-2222-2222-2222-222222222222', 'Kofi Boateng', 'Year 7'),
   ('22222222-2222-2222-2222-222222222222', 'Zainab Musa', 'Year 8');
+
+-- School C: Brilliant Christian School
+SET app.school_id = '44444444-4444-4444-4444-444444444444';
+
+INSERT INTO schools (id, name, plan)
+VALUES ('44444444-4444-4444-4444-444444444444', 'Brilliant Christian School', 'free');
+
+INSERT INTO users (school_id, name, email, password_hash, role) VALUES
+  ('44444444-4444-4444-4444-444444444444', 'Christian Onu', 'chriso@gmail.com', 'placeholder', 'admin');
