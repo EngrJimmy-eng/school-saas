@@ -1,12 +1,13 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { BookOpen, GraduationCap, LayoutDashboard, LogOut, Users } from "lucide-react";
-import type { SchoolInfo, StudentRow } from "../lib/api";
+import type { ClassRow, SchoolInfo, StudentRow } from "../lib/api";
 import type { User } from "../types";
 
 export interface AppContext {
   user: User;
   school: SchoolInfo;
   students: StudentRow[];
+  classes: ClassRow[];
   error: string;
   loading: boolean;
 }
@@ -64,7 +65,9 @@ export default function Layout({
           <div className="flex items-center gap-2 font-bold text-brand-800 md:hidden">
             <GraduationCap size={22} /> Rollwise
           </div>
-          <p className="hidden text-sm font-semibold text-slate-600 md:block">{school.name}</p>
+          <p className="ml-3 min-w-0 truncate text-base font-bold text-brand-800 md:ml-0 md:text-lg">
+            {school.name}
+          </p>
           <div className="ml-auto flex items-center gap-3">
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold leading-tight">{user.name}</p>

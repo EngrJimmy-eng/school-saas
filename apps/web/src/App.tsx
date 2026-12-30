@@ -7,8 +7,8 @@ import Home from "./pages/Home";
 import Students from "./pages/Students";
 import Classes from "./pages/Classes";
 import { loggedIn, loggedOut } from "./store/authSlice";
-import { getStudents } from "./lib/api";
-import type { StudentRow } from "./lib/api";
+import { getClasses, getStudents } from "./lib/api";
+import type { ClassRow, StudentRow } from "./lib/api";
 import type { RootState } from "./store";
 
 export default function App() {
@@ -17,19 +17,21 @@ export default function App() {
   const token = useSelector((state: RootState) => state.auth.token);
   const school = useSelector((state: RootState) => state.auth.school);
   const [students, setStudents] = useState<StudentRow[]>([]);
+  const [classes, setClasses] = useState<ClassRow[]>([]);
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (!token) return;
-    getStudents(token)
-      .then((rows) => {
-        setStudents(rows);
+    Promise.all([getStudents(token), getClasses(token)])
+      .then(([studentRows, classRows]) => {
+        setStudents(studentRows);
+        setClasses(classRows);
         setError("");
         setLoaded(true);
       })
       .catch(() => {
-        setError("Could not load students.");
+        setError("Could not load school data.");
         setLoaded(true);
       });
   }, [token]);
@@ -47,9 +49,10 @@ export default function App() {
       <Route
         element={
           <Layout
-            context={{ user, school, students, error, loading: !loaded }}
+            context={{ user, school, students, classes, error, loading: !loaded }}
             onSignOut={() => {
               setStudents([]);
+              setClasses([]);
               setError("");
               setLoaded(false);
               dispatch(loggedOut());

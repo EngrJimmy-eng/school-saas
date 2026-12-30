@@ -34,3 +34,5 @@ VALUES ('44444444-4444-4444-4444-444444444444', 'Brilliant Christian School', 'f
 
 INSERT INTO users (school_id, name, email, password_hash, role) VALUES
   ('44444444-4444-4444-4444-444444444444', 'Christian Onu', 'chriso@gmail.com', 'placeholder', 'admin');
+
+\ir academics_seed.sql

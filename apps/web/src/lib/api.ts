@@ -37,3 +37,17 @@ export async function getStudents(token: string): Promise<StudentRow[]> {
   if (!res.ok) throw new Error("Could not load students");
   return (await res.json()).students;
 }
+
+export interface ClassRow {
+  id: string;
+  name: string;
+  student_count: number;
+}
+
+export async function getClasses(token: string): Promise<ClassRow[]> {
+  const res = await fetch(`${API_URL}/classes`, {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error("Could not load classes");
+  return (await res.json()).classes;
+}

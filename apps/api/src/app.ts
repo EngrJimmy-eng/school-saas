@@ -11,6 +11,11 @@ const loginSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
+function fail(res: express.Response, err: unknown) {
+  console.error(JSON.stringify({ msg: "error", error: String(err) }));
+  res.status(500).json({ error: "internal error" });
+}
+
 export function createApp() {
   const app = express();
   app.use(helmet());
@@ -25,7 +30,7 @@ export function createApp() {
     try {
       await pool.query("SELECT 1");
       res.json({ status: "ready" });
-    } catch (err) { console.error(JSON.stringify({ msg: "error", error: String(err) }));
+    } catch {
       res.status(503).json({ status: "not ready" });
     }
   });
@@ -53,12 +58,12 @@ export function createApp() {
         user: { id: user.id, name: user.name, email: user.email, role: user.role, schoolId: user.school_id },
         school: { id: school.id, name: school.name },
       });
-    } catch (err) { console.error(JSON.stringify({ msg: "error", error: String(err) }));
-      res.status(500).json({ error: "internal error" });
+    } catch (err) {
+      fail(res, err);
     }
   });
 
-  // The school comes from the verified token, never from the request.
+  // The school always comes from the verified token, never from the request.
   app.get("/students", requireAuth, async (_req, res) => {
     try {
       const { schoolId } = res.locals.auth as { schoolId: string };
@@ -67,8 +72,45 @@ export function createApp() {
         return result.rows;
       });
       res.json({ students });
-    } catch (err) { console.error(JSON.stringify({ msg: "error", error: String(err) }));
-      res.status(500).json({ error: "internal error" });
+    } catch (err) {
+      fail(res, err);
+    }
+  });
+
+  app.get("/classes", requireAuth, async (_req, res) => {
+    try {
+      const { schoolId } = res.locals.auth as { schoolId: string };
+      const classes = await withSchool(schoolId, async (q) => {
+        const result = await q(
+          `SELECT c.id, c.name, count(s.id)::int AS student_count
+           FROM classes c
+           LEFT JOIN students s ON s.class_id = c.id
+           GROUP BY c.id, c.name
+           ORDER BY c.name`
+        );
+        return result.rows;
+      });
+      res.json({ classes });
+    } catch (err) {
+      fail(res, err);
+    }
+  });
+
+  app.get("/terms", requireAuth, async (_req, res) => {
+    try {
+      const { schoolId } = res.locals.auth as { schoolId: string };
+      const data = await withSchool(schoolId, async (q) => {
+        const sessions = await q(
+          "SELECT id, name, starts_on, ends_on, is_current FROM academic_sessions ORDER BY starts_on DESC"
+        );
+        const terms = await q(
+          "SELECT id, session_id, name, starts_on, ends_on, is_current FROM terms ORDER BY starts_on"
+        );
+        return { sessions: sessions.rows, terms: terms.rows };
+      });
+      res.json(data);
+    } catch (err) {
+      fail(res, err);
     }
   });
 
