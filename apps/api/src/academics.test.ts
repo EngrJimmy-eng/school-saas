@@ -39,11 +39,14 @@ describe("classes and terms", () => {
     expect(names).toEqual(["Year 7", "Year 8"]);
   });
 
-  it("Brilliant Christian School has no classes yet", async () => {
+  it("Brilliant Christian School sees only its own classes", async () => {
     const token = await tokenFor("chriso@gmail.com");
     const res = await get("/classes", token);
     expect(res.status).toBe(200);
-    expect(res.body.classes).toEqual([]);
+    const summary = res.body.classes.map(
+      (c: { name: string; student_count: number }) => `${c.name}:${c.student_count}`
+    );
+    expect(summary).toEqual(["Primary 5A:2","Primary 6B:2", "Primary 6C:1"]);
   });
 
   it("two schools never share a class id", async () => {
